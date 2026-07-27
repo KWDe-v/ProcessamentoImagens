@@ -13,15 +13,20 @@
 
         ## Funcionalidades
 
-        - Upload e pipeline de transformações
-- Filtros, detecção de bordas e faces (OpenCV)
+        - Upload e pipeline encadeado de transformações (grayscale, resize, blur,
+          threshold, detecção de bordas por Sobel, thumbnail)
+- Backend de imagem selecionável: **NumPy/Pillow** (padrão, puro) ou **OpenCV** (opcional)
 - Processamento assíncrono via Celery
-- Geração de thumbnails e metadados EXIF
+- Geração de thumbnails e extração de metadados EXIF (Pillow)
 - API de submissão e status de jobs
 
         ## Stack
 
-        FastAPI · OpenCV · NumPy · Pillow · Celery · Redis · structlog
+        FastAPI · NumPy · Pillow · Celery · Redis · structlog · OpenCV (opcional)
+
+        > **OpenCV é opcional.** Todas as operações essenciais funcionam apenas com
+        > NumPy/Pillow. Instale o backend acelerado com o extra `opencv` quando houver
+        > *wheel* para a sua versão de Python: `pip install -e ".[opencv]"`.
 
         ## Arquitetura
 

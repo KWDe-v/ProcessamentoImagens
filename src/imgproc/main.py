@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from imgproc import __version__
+from imgproc.api import router as api_router
 from imgproc.config import get_settings
 from imgproc.logging import configure_logging, get_logger
 
@@ -15,6 +16,7 @@ def create_app() -> FastAPI:
     log = get_logger(__name__)
 
     app = FastAPI(title=settings.app_name, version=__version__)
+    app.include_router(api_router)
 
     @app.get("/health", tags=["system"])
     async def health() -> dict[str, str]:

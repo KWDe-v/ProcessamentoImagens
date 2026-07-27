@@ -13,13 +13,13 @@
         dependencies = [
             "fastapi>=0.111",
     "uvicorn[standard]>=0.30",
-    "opencv-python-headless>=4.9",
     "numpy>=1.26",
     "pillow>=10.3",
     "celery>=5.4",
     "redis>=5.0",
     "pydantic-settings>=2.3",
     "structlog>=24.1",
+    "python-multipart>=0.0.9",
         ]
 
         [project.optional-dependencies]
@@ -29,10 +29,14 @@
             "pytest-asyncio>=0.23",
             "ruff>=0.5",
             "mypy>=1.10",
+            "httpx>=0.27",
+            "python-multipart>=0.0.9",
         ]
-
-[project.scripts]
-imgproc = "imgproc.cli:app"
+        # Backend opcional de alto desempenho. Pode não ter wheel para todas as
+        # versões de Python (ex.: 3.14). O pipeline funciona sem ele via Pillow/NumPy.
+        opencv = [
+            "opencv-python-headless>=4.9",
+        ]
 
         [tool.hatch.build.targets.wheel]
         packages = ["src/imgproc"]
@@ -45,12 +49,22 @@ imgproc = "imgproc.cli:app"
         [tool.ruff.lint]
         select = ["E", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
 
+        [tool.ruff.lint.flake8-bugbear]
+        # FastAPI usa chamadas (File/Form/Depends) como defaults de parâmetro por design.
+        extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Depends", "fastapi.Query"]
+
         [tool.mypy]
         python_version = "3.12"
         strict = true
         warn_unused_ignores = true
         ignore_missing_imports = true
         files = ["src"]
+
+        [[tool.mypy.overrides]]
+        # Os decoradores de tarefa do Celery não são tipados; não devem tornar as
+        # funções decoradas "untyped" sob o modo strict.
+        module = "imgproc.tasks"
+        disallow_untyped_decorators = false
 
         [tool.pytest.ini_options]
         asyncio_mode = "auto"
